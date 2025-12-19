@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brand Ads Master Dashboard</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+
+        const ArrowUp = () => (
+            <svg className="inline w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+            </svg>
+        );
+
+        const ArrowDown = () => (
+            <svg className="inline w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+        );
+
+        const BrandAdsDashboard = () => {
+            const [activeTab, setActiveTab] = useState('output');
+            
+            const tabs = [
+                { id: 'output', label: 'Output OKRs' },
+                { id: 'input', label: 'Input OKRs' },
+                { id: 'countries', label: 'Countries' },
+                { id: 'campaigns', label: 'Brand Campaigns' },
+                { id: 'purchases', label: 'Ad Purchases' },
+                { id: 'cpo', label: 'CPC, CPM / ROAS' },
+                { id: 'offapp', label: 'Off App' }
+            ];
+
+            const KPICard = ({ title, value, target, vsTarget }) => {
+                const isPositive = vsTarget >= 0;
+                return (
+                    <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                        <div className="text-sm text-gray-600 mb-1">{title}</div>
+                        <div className="text-2xl font-bold text-gray-900 mb-1">{value}</div>
+                        <div className="flex items-center gap-2 text-xs">
+                            <span className={isPositive ? 'text-green-600' : 'text-red-600'}>
+                                {isPositive ? <ArrowUp /> : <ArrowDown />}
+                                {Math.abs(vsTarget)}% vs Target
+                            </span>
+                        </div>
+                        {target && <div className="text-xs text-gray-500 mt-1">Target: {target}</div>}
+                    </div>
+                );
+            };
+
+            const CountryRow = ({ country, revenue, revenueGOV, advertisers, attachRate, fillRate, roas }) => (
+                <tr className="border-b border-gray-100 hover:bg-gray-50">
+                    <td className="px-4 py-3 text-sm font-medium">{country}</td>
+                    <td className="px-4 py-3 text-sm text-right">{revenue}</td>
+                    <td className="px-4 py-3 text-sm text-right">{revenueGOV}</td>
+                    <td className="px-4 py-3 text-sm text-right">{advertisers}</td>
+                    <td className="px-4 py-3 text-sm text-right">{attachRate}</td>
+                    <td className="px-4 py-3 text-sm text-right">{fillRate}</td>
+                    <td className="px-4 py-3 text-sm text-right">{roas}</td>
+                </tr>
+            );
+
+            const InputOKRsCountryRow = ({ country, fillRate, paidCR, adCostPct, roas, cpc, cpm, ctr, activeBrands, campaigns, evergreen, coverage, budgetUtil, penetration }) => (
+                <tr className="border-b border-gray-100 hover:bg-gray-50">
+                    <td className="px-3 py-2 text-sm font-medium">{country}</td>
+                    <td className="px-3 py-2 text-sm text-right">{fillRate}</td>
+                    <td className="px-3 py-2 text-sm text-right">{paidCR}</td>
+                    <td className="px-3 py-2 text-sm text-right">{adCostPct}</td>
+                    <td className="px-3 py-2 text-sm text-right">{roas}</td>
+                    <td className="px-3 py-2 text-sm text-right">{cpc}</td>
+                    <td className="px-3 py-2 text-sm text-right">{cpm}</td>
+                    <td className="px-3 py-2 text-sm text-right">{ctr}</td>
+                    <td className="px-3 py-2 text-sm text-right">{activeBrands}</td>
+                    <td className="px-3 py-2 text-sm text-right">{campaigns}</td>
+                    <td className="px-3 py-2 text-sm text-right">{evergreen}</td>
+                    <td className="px-3 py-2 text-sm text-right">{coverage}</td>
+                    <td className="px-3 py-2 text-sm text-right">{budgetUtil}</td>
+                    <td className="px-3 py-2 text-sm text-right">{penetration}</td>
+                </tr>
+            );
+
+            const renderOutputOKRs = () => (
+                <div>
+                    <div className="mb-6">
+                        <h2 className="text-xl font-bold text-gray-900 mb-4">Current Month</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <KPICard 
+                                title="Brand Ad Revenue"
+                                value="€2.4M"
+                                target="€2.2M"
+                                vsTarget={9}
+                            />
+                            <KPICard 
+                                title="Brand Ad Rev % of GOV"
+                                value="0.58%"
+                                target="0.52%"
+                                vsTarget={12}
+                            />
+                            <KPICard 
+                                title="Active Advertisers"
+                                value="342"
+                                target="320"
+                                vsTarget={7}
+                            />
+                            <KPICard 
+                                title="Attach Rate: Ad-driven Brand Orders"
+                                value="4.2%"
+                                target="3.8%"
+                                vsTarget={11}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="mb-6">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Brand Ad Revenue by Country (Top 10)</h3>
+                        <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                            <table className="w-full">
+                                <thead className="bg-gray-50">
+                                    <tr>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase">Country</th>
+                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-700 uppercase">Revenue</th>
+                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-700 uppercase">% of GOV</th>
+                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-700 uppercase">Active Advertisers</th>
+                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-700 uppercase">Attach Rate</th>
+                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-700 uppercase">Avg Fill Rate</th>
+                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-700 uppercase">ROAS</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <CountryRow country="DEU" revenue="€428K" revenueGOV="0.72%" advertisers="89" attachRate="5.1%" fillRate="67%" roas="5.8x" />
+                                    <CountryRow country="FIN" revenue="€312K" revenueGOV="0.64%" advertisers="64" attachRate="4.8%" fillRate="72%" roas="6.2x" />
+                                    <CountryRow country="GRC" revenue="€289K" revenueGOV="0.58%" advertisers="71" attachRate="4.3%" fillRate="65%" roas="5.9x" />
+                                    <CountryRow country="DNK" revenue="€246K" revenueGOV="0.55%" advertisers="52" attachRate="4.1%" fillRate="69%" roas="6.1x" />
+                                    <CountryRow country="NOR" revenue="€198K" revenueGOV="0.51%" advertisers="43" attachRate="3.9%" fillRate="71%" roas="6.3x" />
+                                    <CountryRow country="SWE" revenue="€176K" revenueGOV="0.49%" advertisers="38" attachRate="3.7%" fillRate="68%" roas="6.0x" />
+                                    <CountryRow country="POL" revenue="€164K" revenueGOV="0.45%" advertisers="56" attachRate="3.5%" fillRate="63%" roas="5.7x" />
+                                    <CountryRow country="ISR" revenue="€152K" revenueGOV="0.42%" advertisers="47" attachRate="3.4%" fillRate="66%" roas="5.9x" />
+                                    <CountryRow country="CZE" revenue="€134K" revenueGOV="0.38%" advertisers="41" attachRate="3.2%" fillRate="64%" roas="5.8x" />
+                                    <CountryRow country="HUN" revenue="€118K" revenueGOV="0.35%" advertisers="35" attachRate="3.0%" fillRate="62%" roas="5.6x" />
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h4 className="text-sm font-semibold text-gray-700 mb-3">Brand Ad Revenue Evolution (Last 6 Months)</h4>
+                            <div className="h-48 flex items-end justify-between gap-2">
+                                {[1.8, 2.0, 2.1, 2.3, 2.2, 2.4].map((value, idx) => (
+                                    <div key={idx} className="flex-1 flex flex-col items-center">
+                                        <div className="w-full bg-blue-500 rounded-t" style={{height: `${value * 30}px`}}></div>
+                                        <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h4 className="text-sm font-semibold text-gray-700 mb-3">Brand Ad Rev % of GOV Evolution (Last 6 Months)</h4>
+                            <div className="h-48 flex items-end justify-between gap-2">
+                                {[0.48, 0.51, 0.53, 0.55, 0.56, 0.58].map((value, idx) => (
+                                    <div key={idx} className="flex-1 flex flex-col items-center">
+                                        <div className="text-xs font-semibold mb-1">{value}%</div>
+                                        <div className="w-full bg-purple-500 rounded-t" style={{height: `${(value / 0.58) * 160}px`}}></div>
+                                        <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h4 className="text-sm font-semibold text-gray-700 mb-3">Active Advertisers Trend (Last 6 Months)</h4>
+                            <div className="h-48 flex items-end justify-between gap-2">
+                                {[285, 298, 312, 325, 334, 342].map((value, idx) => (
+                                    <div key={idx} className="flex-1 flex flex-col items-center">
+                                        <div className="w-full bg-green-500 rounded-t" style={{height: `${(value / 342) * 180}px`}}></div>
+                                        <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h4 className="text-sm font-semibold text-gray-700 mb-3">Attach Rate: Ad-driven Orders Evolution (Last 6 Months)</h4>
+                            <div className="h-48 flex items-end justify-between gap-2">
+                                {[3.5, 3.7, 3.9, 4.0, 4.1, 4.2].map((value, idx) => (
+                                    <div key={idx} className="flex-1 flex flex-col items-center">
+                                        <div className="text-xs font-semibold mb-1">{value}%</div>
+                                        <div className="w-full bg-orange-500 rounded-t" style={{height: `${(value / 4.2) * 160}px`}}></div>
+                                        <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const renderInputOKRs = () => (
+                <div>
+                    <div className="mb-6">
+                        <h2 className="text-xl font-bold text-gray-900 mb-4">Current Month - Supply & Performance Metrics</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <KPICard 
+                                title="Avg Fill Rate (Sponsored Products)"
+                                value="68.5%"
+                                target="65.0%"
+                                vsTarget={5}
+                            />
+                            <KPICard 
+                                title="Paid Conversion Rate"
+                                value="1.42%"
+                                target="1.35%"
+                                vsTarget={5}
+                            />
+                            <KPICard 
+                                title="Return on Ad Spend (ROAS)"
+                                value="5.9x"
+                                target="6.2x"
+                                vsTarget={-5}
+                            />
+                            <KPICard 
+                                title="Ad Cost as % of Basket"
+                                value="16.8%"
+                                target="15.5%"
+                                vsTarget={8}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <KPICard 
+                            title="CPC"
+                            value="€0.42"
+                            target="€0.38"
+                            vsTarget={11}
+                        />
+                        <KPICard 
+                            title="CPM"
+                            value="€8.24"
+                            target="€7.80"
+                            vsTarget={6}
+                        />
+                        <KPICard 
+                            title="CTR"
+                            value="2.8%"
+                            target="3.1%"
+                            vsTarget={-10}
+                        />
+                        <KPICard 
+                            title="Budget Utilisation Rate"
+                            value="78.4%"
+                            target="85.0%"
+                            vsTarget={-8}
+                        />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <KPICard 
+                            title="Active Brands"
+                            value="1,847"
+                            target="1,720"
+                            vsTarget={7}
+                        />
+                        <KPICard 
+                            title="Active Campaigns (L6M)"
+                            value="3,264"
+                            target="3,100"
+                            vsTarget={5}
+                        />
+                        <KPICard 
+                            title="Evergreen Campaigns %"
+                            value="42%"
+                            target="45%"
+                            vsTarget={-7}
+                        />
+                        <KPICard 
+                            title="Brand Penetration (Top Categories)"
+                            value="31.4%"
+                            target="35.0%"
+                            vsTarget={-10}
+                        />
+                    </div>
+
+                    <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 mb-6">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Fill Rate by Placement Type</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="p-4 bg-gray-50 rounded">
+                                <div className="text-sm text-gray-600 mb-1">Sponsored Products</div>
+                                <div className="text-2xl font-bold text-gray-900">68.5%</div>
+                                <div className="text-xs text-green-600 mt-1">+3.2% vs LM</div>
+                            </div>
+                            <div className="p-4 bg-gray-50 rounded">
+                                <div className="text-sm text-gray-600 mb-1">Collections</div>
+                                <div className="text-2xl font-bold text-gray-900">74.2%</div>
+                                <div className="text-xs text-green-600 mt-1">+2.8% vs LM</div>
+                            </div>
+                            <div className="p-4 bg-gray-50 rounded">
+                                <div className="text-sm text-gray-600 mb-1">Display Banners</div>
+                                <div className="text-2xl font-bold text-gray-900">82.6%</div>
+                                <div className="text-xs text-green-600 mt-1">+1.4% vs LM</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="mb-6">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Country Ranking - All Input Metrics</h3>
+                        <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto">
+                            <table className="w-full text-xs">
+                                <thead className="bg-gray-50">
+                                    <tr>
+                                        <th className="px-3 py-2 text-left font-medium text-gray-700 uppercase">Country</th>
+                                        <th className="px-3 py-2 text-right font-medium text-gray-700 uppercase">Fill Rate</th>
+                                        <th className="px-3 py-2 text-right font-medium text-gray-700 uppercase">Paid CR</th>
+                                        <th className="px-3 py-2 text-right font-medium text-gray-700 uppercase">Ad Cost %</th>
+                                        <th className="px-3 py-2 text-right font-medium text-gray-700 uppercase">ROAS</th>
+                                        <th className="px-3 py-2 text-right font-medium text-gray-700 uppercase">CPC</th>
+                                        <th className="px-3 py-2 text-right font-medium text-gray-700 uppercase">CPM</th>
+                                        <th className="px-3 py-2 text-right font-medium text-gray-700 uppercase">CTR</th>
+                                        <th className="px-3 py-2 text-right font-medium text-gray-700 uppercase">Active Brands</th>
+                                        <th className="px-3 py-2 text-right font-medium text-gray-700 uppercase">Campaigns</th>
+                                        <th className="px-3 py-2 text-right font-medium text-gray-700 uppercase">Evergreen %</th>
+                                        <th className="px-3 py-2 text-right font-medium text-gray-700 uppercase">Coverage %</th>
+                                        <th className="px-3 py-2 text-right font-medium text-gray-700 uppercase">Budget Util %</th>
+                                        <th className="px-3 py-2 text-right font-medium text-gray-700 uppercase">Penetration</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <InputOKRsCountryRow country="DEU" fillRate="67%" paidCR="1.52%" adCostPct="17.2%" roas="5.8x" cpc="€0.45" cpm="€8.90" ctr="2.9%" activeBrands="324" campaigns="892" evergreen="45%" coverage="38%" budgetUtil="81%" penetration="34%" />
+                                    <InputOKRsCountryRow country="FIN" fillRate="72%" paidCR="1.48%" adCostPct="16.5%" roas="6.2x" cpc="€0.41" cpm="€7.85" ctr="3.1%" activeBrands="278" campaigns="745" evergreen="48%" coverage="41%" budgetUtil="85%" penetration="36%" />
+                                    <InputOKRsCountryRow country="GRC" fillRate="65%" paidCR="1.38%" adCostPct="17.8%" roas="5.9x" cpc="€0.43" cpm="€8.42" ctr="2.7%" activeBrands="298" campaigns="821" evergreen="42%" coverage="35%" budgetUtil="79%" penetration="32%" />
+                                    <InputOKRsCountryRow country="DNK" fillRate="69%" paidCR="1.45%" adCostPct="16.9%" roas="6.1x" cpc="€0.40" cpm="€8.12" ctr="3.0%" activeBrands="242" campaigns="651" evergreen="46%" coverage="39%" budgetUtil="83%" penetration="35%" />
+                                    <InputOKRsCountryRow country="NOR" fillRate="71%" paidCR="1.41%" adCostPct="16.2%" roas="6.3x" cpc="€0.39" cpm="€7.68" ctr="3.2%" activeBrands="218" campaigns="589" evergreen="49%" coverage="42%" budgetUtil="87%" penetration="37%" />
+                                    <InputOKRsCountryRow country="SWE" fillRate="68%" paidCR="1.39%" adCostPct="17.1%" roas="6.0x" cpc="€0.42" cpm="€8.25" ctr="2.8%" activeBrands="195" campaigns="524" evergreen="44%" coverage="37%" budgetUtil="80%" penetration="33%" />
+                                    <InputOKRsCountryRow country="POL" fillRate="63%" paidCR="1.35%" adCostPct="18.2%" roas="5.7x" cpc="€0.46" cpm="€9.15" ctr="2.6%" activeBrands="267" campaigns="712" evergreen="40%" coverage="33%" budgetUtil="76%" penetration="30%" />
+                                    <InputOKRsCountryRow country="ISR" fillRate="66%" paidCR="1.37%" adCostPct="17.5%" roas="5.9x" cpc="€0.44" cpm="€8.58" ctr="2.7%" activeBrands="223" campaigns="598" evergreen="43%" coverage="36%" budgetUtil="78%" penetration="31%" />
+                                    <InputOKRsCountryRow country="CZE" fillRate="64%" paidCR="1.33%" adCostPct="17.9%" roas="5.8x" cpc="€0.45" cpm="€8.82" ctr="2.6%" activeBrands="201" campaigns="537" evergreen="41%" coverage="34%" budgetUtil="77%" penetration="29%" />
+                                    <InputOKRsCountryRow country="HUN" fillRate="62%" paidCR="1.31%" adCostPct="18.5%" roas="5.6x" cpc="€0.47" cpm="€9.38" ctr="2.5%" activeBrands="184" campaigns="489" evergreen="39%" coverage="32%" budgetUtil="74%" penetration="28%" />
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div className="mb-6">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">All Metrics Evolution (Last 6 Months)</h3>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Fill Rate per Placement Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[64.2, 65.8, 66.5, 67.2, 67.8, 68.5].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-blue-500 rounded-t" style={{height: `${(value / 68.5) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Paid Conversion Rate Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[1.28, 1.32, 1.35, 1.38, 1.40, 1.42].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-green-500 rounded-t" style={{height: `${(value / 1.42) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Ad Cost as % of Basket Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[18.2, 17.8, 17.4, 17.1, 16.9, 16.8].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-purple-500 rounded-t" style={{height: `${(value / 18.2) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Return on Ad Spend (ROAS) Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[5.4, 5.6, 5.7, 5.8, 5.85, 5.9].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}x</div>
+                                            <div className="w-full bg-orange-500 rounded-t" style={{height: `${(value / 5.9) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">CPC Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[0.38, 0.39, 0.40, 0.41, 0.415, 0.42].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">€{value}</div>
+                                            <div className="w-full bg-red-500 rounded-t" style={{height: `${(value / 0.42) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">CPM Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[7.65, 7.82, 7.95, 8.08, 8.16, 8.24].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">€{value}</div>
+                                            <div className="w-full bg-pink-500 rounded-t" style={{height: `${(value / 8.24) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">CTR Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[2.4, 2.5, 2.6, 2.7, 2.75, 2.8].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-indigo-500 rounded-t" style={{height: `${(value / 2.8) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Active Brands Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[1634, 1695, 1742, 1788, 1815, 1847].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}</div>
+                                            <div className="w-full bg-teal-500 rounded-t" style={{height: `${(value / 1847) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3"># Campaigns (L6M) Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[2850, 2920, 3015, 3125, 3190, 3264].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}</div>
+                                            <div className="w-full bg-cyan-500 rounded-t" style={{height: `${(value / 3264) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Evergreen % (campaigns always-on) Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[38, 39, 40, 41, 41.5, 42].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-amber-500 rounded-t" style={{height: `${(value / 42) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Coverage % (brands in top N categories) Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[32, 33, 34, 35, 36, 37].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-lime-500 rounded-t" style={{height: `${(value / 37) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Budget Utilisation Rate Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[72.5, 74.2, 75.8, 76.9, 77.6, 78.4].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-emerald-500 rounded-t" style={{height: `${(value / 78.4) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Brand Penetration (top categories & brands) Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[27.8, 28.5, 29.2, 30.1, 30.7, 31.4].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-violet-500 rounded-t" style={{height: `${(value / 31.4) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const renderBrandCampaigns = () => (
+                <div>
+                    <div className="mb-6">
+                        <h2 className="text-xl font-bold text-gray-900 mb-4">Brand Campaign Overview</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <KPICard 
+                                title="Total Active Campaigns"
+                                value="3,264"
+                                target="3,100"
+                                vsTarget={5}
+                            />
+                            <KPICard 
+                                title="Avg Campaign Duration"
+                                value="18.4 days"
+                                target="21.0 days"
+                                vsTarget={-12}
+                            />
+                            <KPICard 
+                                title="Active Brands"
+                                value="1,847"
+                                target="1,720"
+                                vsTarget={7}
+                            />
+                            <KPICard 
+                                title="Evergreen Campaigns"
+                                value="42%"
+                                target="45%"
+                                vsTarget={-7}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="mb-6 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Campaigns by Type</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div className="text-center p-4 bg-blue-50 rounded">
+                                <div className="text-3xl font-bold text-blue-600">1,456</div>
+                                <div className="text-sm text-gray-600 mt-1">Sponsored Products</div>
+                                <div className="text-xs text-gray-500 mt-1">44.6% of total</div>
+                            </div>
+                            <div className="text-center p-4 bg-green-50 rounded">
+                                <div className="text-3xl font-bold text-green-600">982</div>
+                                <div className="text-sm text-gray-600 mt-1">Collections</div>
+                                <div className="text-xs text-gray-500 mt-1">30.1% of total</div>
+                            </div>
+                            <div className="text-center p-4 bg-purple-50 rounded">
+                                <div className="text-3xl font-bold text-purple-600">658</div>
+                                <div className="text-sm text-gray-600 mt-1">Display Banners</div>
+                                <div className="text-xs text-gray-500 mt-1">20.2% of total</div>
+                            </div>
+                            <div className="text-center p-4 bg-orange-50 rounded">
+                                <div className="text-3xl font-bold text-orange-600">168</div>
+                                <div className="text-sm text-gray-600 mt-1">Other</div>
+                                <div className="text-xs text-gray-500 mt-1">5.1% of total</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="mb-6 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Brand Penetration Heatmap (Top Categories)</h3>
+                        <div className="text-sm text-gray-600 mb-3">Brand presence and fill rate across top product categories</div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-sm">
+                                <thead>
+                                    <tr className="border-b">
+                                        <th className="text-left p-2">Brand</th>
+                                        <th className="text-center p-2">Beverages</th>
+                                        <th className="text-center p-2">Snacks</th>
+                                        <th className="text-center p-2">Personal Care</th>
+                                        <th className="text-center p-2">Household</th>
+                                        <th className="text-center p-2">Dairy</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr className="border-b">
+                                        <td className="p-2 font-medium">Coca-Cola</td>
+                                        <td className="p-2 text-center bg-green-100">85% / 72%</td>
+                                        <td className="p-2 text-center bg-yellow-100">42% / 58%</td>
+                                        <td className="p-2 text-center bg-red-100">12% / 34%</td>
+                                        <td className="p-2 text-center bg-red-100">8% / 28%</td>
+                                        <td className="p-2 text-center bg-yellow-100">35% / 55%</td>
+                                    </tr>
+                                    <tr className="border-b">
+                                        <td className="p-2 font-medium">Unilever</td>
+                                        <td className="p-2 text-center bg-yellow-100">38% / 61%</td>
+                                        <td className="p-2 text-center bg-yellow-100">45% / 64%</td>
+                                        <td className="p-2 text-center bg-green-100">78% / 81%</td>
+                                        <td className="p-2 text-center bg-green-100">72% / 76%</td>
+                                        <td className="p-2 text-center bg-yellow-100">41% / 59%</td>
+                                    </tr>
+                                    <tr className="border-b">
+                                        <td className="p-2 font-medium">Nestlé</td>
+                                        <td className="p-2 text-center bg-green-100">68% / 74%</td>
+                                        <td className="p-2 text-center bg-green-100">81% / 79%</td>
+                                        <td className="p-2 text-center bg-yellow-100">29% / 52%</td>
+                                        <td className="p-2 text-center bg-red-100">15% / 38%</td>
+                                        <td className="p-2 text-center bg-green-100">89% / 85%</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="p-2 font-medium">P&G</td>
+                                        <td className="p-2 text-center bg-red-100">18% / 42%</td>
+                                        <td className="p-2 text-center bg-red-100">22% / 45%</td>
+                                        <td className="p-2 text-center bg-green-100">82% / 79%</td>
+                                        <td className="p-2 text-center bg-green-100">86% / 83%</td>
+                                        <td className="p-2 text-center bg-yellow-100">31% / 56%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div className="mt-3 text-xs text-gray-500">
+                                Format: Penetration % / Fill Rate % | Green: &gt;60% | Yellow: 30-60% | Red: &lt;30%
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="mb-6">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Campaign Metrics Evolution (Last 6 Months)</h3>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Total Campaigns Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[2850, 2920, 3015, 3125, 3190, 3264].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}</div>
+                                            <div className="w-full bg-blue-500 rounded-t" style={{height: `${(value / 3264) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Campaigns by Type Evolution</h4>
+                                <div className="space-y-2">
+                                    <div className="flex justify-between items-center p-2 border-b">
+                                        <span className="text-sm">Sponsored Products</span>
+                                        <span className="text-sm font-semibold text-blue-600">1,456 (+8.2%)</span>
+                                    </div>
+                                    <div className="flex justify-between items-center p-2 border-b">
+                                        <span className="text-sm">Collections</span>
+                                        <span className="text-sm font-semibold text-green-600">982 (+5.4%)</span>
+                                    </div>
+                                    <div className="flex justify-between items-center p-2 border-b">
+                                        <span className="text-sm">Display Banners</span>
+                                        <span className="text-sm font-semibold text-purple-600">658 (+3.8%)</span>
+                                    </div>
+                                    <div className="flex justify-between items-center p-2">
+                                        <span className="text-sm">Other</span>
+                                        <span className="text-sm font-semibold text-orange-600">168 (+1.2%)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Avg Duration Evolution (Days)</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[16.2, 16.8, 17.5, 17.9, 18.1, 18.4].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}</div>
+                                            <div className="w-full bg-green-500 rounded-t" style={{height: `${(value / 18.4) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Active Brands Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[1634, 1695, 1742, 1788, 1815, 1847].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}</div>
+                                            <div className="w-full bg-purple-500 rounded-t" style={{height: `${(value / 1847) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Evergreen % Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[38, 39, 40, 41, 41.5, 42].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-orange-500 rounded-t" style={{height: `${(value / 42) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">AM Productivity Evolution</h4>
+                                <div className="text-xs text-gray-500 mb-2">Fed by AOP spreadsheet</div>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[8.2, 8.8, 9.3, 9.7, 10.1, 10.4].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}</div>
+                                            <div className="w-full bg-slate-500 rounded-t" style={{height: `${(value / 10.4) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const renderPurchases = () => (
+                <div>
+                    <div className="mb-6">
+                        <h2 className="text-xl font-bold text-gray-900 mb-4">Ad Purchases (Brand)</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <KPICard 
+                                title="Paid Conversion Rate"
+                                value="1.42%"
+                                target="1.35%"
+                                vsTarget={5}
+                            />
+                            <KPICard 
+                                title="Organic Conv Rate"
+                                value="0.87%"
+                                target="0.82%"
+                                vsTarget={6}
+                            />
+                            <KPICard 
+                                title="Ad-driven Brand Orders"
+                                value="48,724"
+                                target="45,000"
+                                vsTarget={8}
+                            />
+                            <KPICard 
+                                title="Paid Ad Incrementality"
+                                value="38.2%"
+                                target="42.0%"
+                                vsTarget={-9}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="mb-6">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Evolution (Last 6 Months)</h3>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Paid Conversion Rate Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[1.28, 1.32, 1.35, 1.38, 1.40, 1.42].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-blue-500 rounded-t" style={{height: `${(value / 1.42) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Organic Conv Rate Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[0.78, 0.80, 0.82, 0.84, 0.86, 0.87].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-green-500 rounded-t" style={{height: `${(value / 0.87) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Ad-driven Brand Orders Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[41200, 43500, 45100, 46800, 47650, 48724].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{(value/1000).toFixed(1)}K</div>
+                                            <div className="w-full bg-purple-500 rounded-t" style={{height: `${(value / 48724) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Paid Ad Incrementality Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[34.5, 35.8, 36.4, 37.1, 37.6, 38.2].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-orange-500 rounded-t" style={{height: `${(value / 38.2) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Conversion Comparison</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="p-4 bg-blue-50 rounded">
+                                <div className="text-sm text-gray-600 mb-2">Paid vs Organic Conversion</div>
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <div className="text-xs text-gray-500">Paid</div>
+                                        <div className="text-2xl font-bold text-blue-600">1.42%</div>
+                                    </div>
+                                    <div className="text-2xl text-gray-400">vs</div>
+                                    <div>
+                                        <div className="text-xs text-gray-500">Organic</div>
+                                        <div className="text-2xl font-bold text-green-600">0.87%</div>
+                                    </div>
+                                </div>
+                                <div className="text-xs text-gray-600 mt-2">Paid CR is 63% higher than organic</div>
+                            </div>
+                            <div className="p-4 bg-purple-50 rounded">
+                                <div className="text-sm text-gray-600 mb-2">Incrementality Impact</div>
+                                <div className="text-3xl font-bold text-purple-600">38.2%</div>
+                                <div className="text-xs text-gray-600 mt-2">of ad-driven orders are truly incremental</div>
+                                <div className="text-xs text-gray-500 mt-1">≈ 18,620 incremental orders this month</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const renderCPO = () => (
+                <div>
+                    <div className="mb-6">
+                        <h2 className="text-xl font-bold text-gray-900 mb-4">CPC, CPM / ROAS (Brand)</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <KPICard 
+                                title="Return on Ad Spend (ROAS)"
+                                value="5.9x"
+                                target="6.2x"
+                                vsTarget={-5}
+                            />
+                            <KPICard 
+                                title="Ad Cost % of Basket"
+                                value="16.8%"
+                                target="15.5%"
+                                vsTarget={8}
+                            />
+                            <KPICard 
+                                title="Avg Basket"
+                                value="€28.42"
+                                target="€27.50"
+                                vsTarget={3}
+                            />
+                            <KPICard 
+                                title="vPlan % (Current Month)"
+                                value="94.2%"
+                                target="100.0%"
+                                vsTarget={-6}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <KPICard 
+                            title="CPC (Cost Per Click)"
+                            value="€0.42"
+                            target="€0.38"
+                            vsTarget={11}
+                        />
+                        <KPICard 
+                            title="CPM (Cost Per Mille)"
+                            value="€8.24"
+                            target="€7.80"
+                            vsTarget={6}
+                        />
+                        <KPICard 
+                            title="CPA (Cost Per Acquisition)"
+                            value="€4.78"
+                            target="€4.20"
+                            vsTarget={14}
+                        />
+                    </div>
+
+                    <div className="mb-6 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Cost Efficiency Metrics Summary</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="p-4 bg-blue-50 rounded">
+                                <div className="text-sm text-gray-600 mb-1">Cost Per Click (CPC)</div>
+                                <div className="text-2xl font-bold text-blue-600">€0.42</div>
+                                <div className="text-xs text-gray-500 mt-1">+10.5% vs Target</div>
+                            </div>
+                            <div className="p-4 bg-purple-50 rounded">
+                                <div className="text-sm text-gray-600 mb-1">Cost Per Mille (CPM)</div>
+                                <div className="text-2xl font-bold text-purple-600">€8.24</div>
+                                <div className="text-xs text-gray-500 mt-1">+5.6% vs Target</div>
+                            </div>
+                            <div className="p-4 bg-orange-50 rounded">
+                                <div className="text-sm text-gray-600 mb-1">Cost Per Acquisition (CPA)</div>
+                                <div className="text-2xl font-bold text-orange-600">€4.78</div>
+                                <div className="text-xs text-gray-500 mt-1">+13.8% vs Target</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="mb-6">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Evolution (Last 6 Months)</h3>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">ROAS Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[5.4, 5.6, 5.7, 5.8, 5.85, 5.9].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}x</div>
+                                            <div className="w-full bg-blue-500 rounded-t" style={{height: `${(value / 5.9) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Ad Cost % of Basket Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[18.2, 17.8, 17.4, 17.1, 16.9, 16.8].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-green-500 rounded-t" style={{height: `${(value / 18.2) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Avg Basket Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[26.80, 27.15, 27.50, 27.85, 28.10, 28.42].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">€{value}</div>
+                                            <div className="w-full bg-purple-500 rounded-t" style={{height: `${(value / 28.42) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">vPlan % Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[87.5, 89.2, 91.4, 92.8, 93.5, 94.2].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}%</div>
+                                            <div className="w-full bg-orange-500 rounded-t" style={{height: `${(value / 94.2) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">CPC Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[0.38, 0.39, 0.40, 0.41, 0.415, 0.42].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">€{value}</div>
+                                            <div className="w-full bg-red-500 rounded-t" style={{height: `${(value / 0.42) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">CPM Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[7.65, 7.82, 7.95, 8.08, 8.16, 8.24].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">€{value}</div>
+                                            <div className="w-full bg-pink-500 rounded-t" style={{height: `${(value / 8.24) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">CPA Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[5.28, 5.12, 4.98, 4.86, 4.82, 4.78].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">€{value}</div>
+                                            <div className="w-full bg-indigo-500 rounded-t" style={{height: `${(value / 5.28) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const renderOffApp = () => (
+                <div>
+                    <div className="mb-6">
+                        <h2 className="text-xl font-bold text-gray-900 mb-4">Off-App Brand Advertising</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <KPICard 
+                                title="Total Off-App Spend"
+                                value="€487K"
+                                target="€450K"
+                                vsTarget={8}
+                            />
+                            <KPICard 
+                                title="Active Campaigns"
+                                value="142"
+                                target="130"
+                                vsTarget={9}
+                            />
+                            <KPICard 
+                                title="Avg Campaign ROAS"
+                                value="3.8x"
+                                target="4.2x"
+                                vsTarget={-10}
+                            />
+                            <KPICard 
+                                title="Incremental Orders"
+                                value="12,847"
+                                target="11,500"
+                                vsTarget={12}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-3">Koddi Performance</h3>
+                            <div className="space-y-3">
+                                <div className="flex justify-between items-center p-3 bg-gray-50 rounded">
+                                    <span className="text-sm text-gray-600">Active Campaigns</span>
+                                    <span className="text-lg font-bold">48</span>
+                                </div>
+                                <div className="flex justify-between items-center p-3 bg-gray-50 rounded">
+                                    <span className="text-sm text-gray-600">Total Ad Spend</span>
+                                    <span className="text-lg font-bold">€186K</span>
+                                </div>
+                                <div className="flex justify-between items-center p-3 bg-gray-50 rounded">
+                                    <span className="text-sm text-gray-600">Avg ROAS</span>
+                                    <span className="text-lg font-bold">4.2x</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-3">Symbiosys by Medium</h3>
+                            <div className="space-y-2">
+                                <div className="flex justify-between items-center p-2 border-b">
+                                    <span className="text-sm text-gray-600">Display</span>
+                                    <div className="text-right">
+                                        <div className="text-sm font-semibold">€94K</div>
+                                        <div className="text-xs text-gray-500">28 campaigns</div>
+                                    </div>
+                                </div>
+                                <div className="flex justify-between items-center p-2 border-b">
+                                    <span className="text-sm text-gray-600">Social</span>
+                                    <div className="text-right">
+                                        <div className="text-sm font-semibold">€67K</div>
+                                        <div className="text-xs text-gray-500">19 campaigns</div>
+                                    </div>
+                                </div>
+                                <div className="flex justify-between items-center p-2">
+                                    <span className="text-sm text-gray-600">Video</span>
+                                    <div className="text-right">
+                                        <div className="text-sm font-semibold">€52K</div>
+                                        <div className="text-xs text-gray-500">14 campaigns</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-3">StackAdapt by Medium</h3>
+                            <div className="space-y-2">
+                                <div className="flex justify-between items-center p-2 border-b">
+                                    <span className="text-sm text-gray-600">Programmatic Display</span>
+                                    <div className="text-right">
+                                        <div className="text-sm font-semibold">€58K</div>
+                                        <div className="text-xs text-gray-500">17 campaigns</div>
+                                    </div>
+                                </div>
+                                <div className="flex justify-between items-center p-2 border-b">
+                                    <span className="text-sm text-gray-600">Native</span>
+                                    <div className="text-right">
+                                        <div className="text-sm font-semibold">€41K</div>
+                                        <div className="text-xs text-gray-500">11 campaigns</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-3">Streamer AI by Medium</h3>
+                            <div className="space-y-2">
+                                <div className="flex justify-between items-center p-2 border-b">
+                                    <span className="text-sm text-gray-600">Connected TV</span>
+                                    <div className="text-right">
+                                        <div className="text-sm font-semibold">€35K</div>
+                                        <div className="text-xs text-gray-500">8 campaigns</div>
+                                    </div>
+                                </div>
+                                <div className="flex justify-between items-center p-2 border-b">
+                                    <span className="text-sm text-gray-600">Streaming Audio</span>
+                                    <div className="text-right">
+                                        <div className="text-sm font-semibold">€24K</div>
+                                        <div className="text-xs text-gray-500">5 campaigns</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="mb-6">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Evolution (Last 6 Months)</h3>
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Total Off-App Spend Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[398, 422, 445, 461, 474, 487].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">€{value}K</div>
+                                            <div className="w-full bg-blue-500 rounded-t" style={{height: `${(value / 487) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Active Campaigns Evolution</h4>
+                                <div className="h-48 flex items-end justify-between gap-2">
+                                    {[115, 122, 128, 134, 138, 142].map((value, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center">
+                                            <div className="text-xs font-semibold mb-1">{value}</div>
+                                            <div className="w-full bg-green-500 rounded-t" style={{height: `${(value / 142) * 160}px`}}></div>
+                                            <span className="text-xs text-gray-600 mt-2">M{idx + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Platform Spend Evolution</h4>
+                                <div className="space-y-2">
+                                    <div className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                                        <span className="text-sm">Koddi</span>
+                                        <span className="text-sm font-semibold">€186K (+12.1%)</span>
+                                    </div>
+                                    <div className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                                        <span className="text-sm">Symbiosys</span>
+                                        <span className="text-sm font-semibold">€213K (+8.7%)</span>
+                                    </div>
+                                    <div className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                                        <span className="text-sm">StackAdapt</span>
+                                        <span className="text-sm font-semibold">€99K (+6.5%)</span>
+                                    </div>
+                                    <div className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                                        <span className="text-sm">Streamer AI</span>
+                                        <span className="text-sm font-semibold">€59K (+14.2%)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const renderCountries = () => (
+                <div>
+                    <div className="mb-6">
+                        <h2 className="text-xl font-bold text-gray-900 mb-4">Countries - Diagnostic View</h2>
+                        <p className="text-gray-600">This section will be fed by AOP for AM Targets</p>
+                    </div>
+                    <div className="bg-white p-8 rounded-lg shadow-sm border border-gray-200 text-center">
+                        <div className="text-gray-400 mb-4">
+                            <svg className="mx-auto h-24 w-24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                        </div>
+                        <h3 className="text-lg font-semibold text-gray-700 mb-2">Countries Diagnostic Dashboard</h3>
+                        <p className="text-sm text-gray-500">This view will display country-level performance metrics against AOP targets.</p>
+                        <p className="text-sm text-gray-500 mt-2">Data source: AOP spreadsheet for AM Targets</p>
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen bg-gray-50 p-6">
+                    <div className="max-w-7xl mx-auto">
+                        <div className="mb-6">
+                            <h1 className="text-3xl font-bold text-gray-900 mb-2">Brand Ads Master Dashboard</h1>
+                            <p className="text-gray-600">Comprehensive view of Brand Advertising performance across markets and placements</p>
+                        </div>
+
+                        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 mb-6">
+                            <h3 className="text-sm font-semibold text-gray-700 mb-3">Filters</h3>
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">Period</label>
+                                    <select className="text-sm border border-gray-300 rounded px-3 py-2 w-full">
+                                        <option>Month</option>
+                                        <option>Quarter</option>
+                                        <option>Year</option>
+                                        <option>Custom</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">Date Range</label>
+                                    <input type="text" placeholder="Select dates..." className="text-sm border border-gray-300 rounded px-3 py-2 w-full" />
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">Comparison</label>
+                                    <select className="text-sm border border-gray-300 rounded px-3 py-2 w-full">
+                                        <option>Value Only</option>
+                                        <option>vs Last Month</option>
+                                        <option>vs Last Year</option>
+                                        <option>vs Target</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">Currency</label>
+                                    <select className="text-sm border border-gray-300 rounded px-3 py-2 w-full">
+                                        <option>EUR (€)</option>
+                                        <option>USD ($)</option>
+                                        <option>GBP (£)</option>
+                                        <option>Local</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">Country</label>
+                                    <select className="text-sm border border-gray-300 rounded px-3 py-2 w-full">
+                                        <option>All Countries</option>
+                                        <option>DEU - Germany</option>
+                                        <option>FIN - Finland</option>
+                                        <option>GRC - Greece</option>
+                                        <option>DNK - Denmark</option>
+                                        <option>NOR - Norway</option>
+                                        <option>SWE - Sweden</option>
+                                        <option>POL - Poland</option>
+                                        <option>ISR - Israel</option>
+                                        <option>CZE - Czech Republic</option>
+                                        <option>HUN - Hungary</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">City</label>
+                                    <select className="text-sm border border-gray-300 rounded px-3 py-2 w-full">
+                                        <option>All Cities</option>
+                                        <option>Berlin</option>
+                                        <option>Helsinki</option>
+                                        <option>Athens</option>
+                                        <option>Copenhagen</option>
+                                        <option>Oslo</option>
+                                        <option>Stockholm</option>
+                                        <option>Warsaw</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">Business Line</label>
+                                    <select className="text-sm border border-gray-300 rounded px-3 py-2 w-full">
+                                        <option>All Business Lines</option>
+                                        <option>Retail</option>
+                                        <option>Restaurants</option>
+                                        <option>Grocery</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">Brand</label>
+                                    <select className="text-sm border border-gray-300 rounded px-3 py-2 w-full">
+                                        <option>All Brands</option>
+                                        <option>Coca-Cola</option>
+                                        <option>Unilever</option>
+                                        <option>Nestlé</option>
+                                        <option>P&G</option>
+                                        <option>Mondelez</option>
+                                        <option>Danone</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">Category</label>
+                                    <select className="text-sm border border-gray-300 rounded px-3 py-2 w-full">
+                                        <option>All Categories</option>
+                                        <option>Beverages</option>
+                                        <option>Snacks</option>
+                                        <option>Personal Care</option>
+                                        <option>Household</option>
+                                        <option>Dairy</option>
+                                        <option>Bakery</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">Paid By</label>
+                                    <select className="text-sm border border-gray-300 rounded px-3 py-2 w-full">
+                                        <option>All</option>
+                                        <option>Advertiser</option>
+                                        <option>Wolt</option>
+                                        <option>Co-Funded</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">Placement Type</label>
+                                    <select className="text-sm border border-gray-300 rounded px-3 py-2 w-full">
+                                        <option>All Placements</option>
+                                        <option>Home Feed</option>
+                                        <option>Search Results</option>
+                                        <option>Category Page</option>
+                                        <option>Product Page</option>
+                                        <option>Checkout</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">Ad Format</label>
+                                    <select className="text-sm border border-gray-300 rounded px-3 py-2 w-full">
+                                        <option>All Formats</option>
+                                        <option>Sponsored Products</option>
+                                        <option>Collections</option>
+                                        <option>Display Banners</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">Campaign Name</label>
+                                    <input type="text" placeholder="Search campaigns..." className="text-sm border border-gray-300 rounded px-3 py-2 w-full" />
+                                </div>
+                                <div>
+                                    <label className="text-xs text-gray-600 mb-1 block">Campaign Status</label>
+                                    <select className="text-sm border border-gray-300 rounded px-3 py-2 w-full">
+                                        <option>All Statuses</option>
+                                        <option>Active</option>
+                                        <option>Paused</option>
+                                        <option>Scheduled</option>
+                                        <option>Completed</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="mt-3 flex gap-2">
+                                <button className="text-sm px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Apply Filters</button>
+                                <button className="text-sm px-4 py-2 border border-gray-300 rounded hover:bg-gray-50">Reset</button>
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
+                            <div className="border-b border-gray-200">
+                                <div className="flex overflow-x-auto">
+                                    {tabs.map(tab => (
+                                        <button
+                                            key={tab.id}
+                                            onClick={() => setActiveTab(tab.id)}
+                                            className={`px-6 py-3 text-sm font-medium whitespace-nowrap ${
+                                                activeTab === tab.id
+                                                    ? 'border-b-2 border-blue-500 text-blue-600'
+                                                    : 'text-gray-600 hover:text-gray-900'
+                                            }`}
+                                        >
+                                            {tab.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="p-6">
+                                {activeTab === 'output' && renderOutputOKRs()}
+                                {activeTab === 'input' && renderInputOKRs()}
+                                {activeTab === 'countries' && renderCountries()}
+                                {activeTab === 'campaigns' && renderBrandCampaigns()}
+                                {activeTab === 'purchases' && renderPurchases()}
+                                {activeTab === 'cpo' && renderCPO()}
+                                {activeTab === 'offapp' && renderOffApp()}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<BrandAdsDashboard />, document.getElementById('root'));
+    </script>
+</body>
+</html>
+
